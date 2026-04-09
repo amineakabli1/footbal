@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stats — Matchday</title>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0f;
+            --surface: #13131a;
+            --surface2: #1c1c26;
+            --border: rgba(255,255,255,0.07);
+            --accent: #c8ff00;
+            --accent2: #00e5ff;
+            --red: #ff3b3b;
+            --text: #f0f0f0;
+            --muted: #6b6b80;
+            --font-display: 'Barlow Condensed', sans-serif;
+            --font-body: 'DM Sans', sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: -40%;
+            right: -20%;
+            width: 60%;
+            height: 60%;
+            background: radial-gradient(ellipse, rgba(0,229,255,0.04) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background: rgba(10,10,15,0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 1.5rem;
+        }
+
+        .navbar-inner {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 60px;
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            color: var(--text);
+        }
+
+        .logo-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent);
+            border-radius: 50%;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 4px;
+            background: var(--surface);
+            border-radius: 100px;
+            padding: 4px;
+            border: 1px solid var(--border);
+        }
+
+        .nav-link {
+            padding: 6px 18px;
+            border-radius: 100px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--muted);
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .nav-link:hover { color: var(--text); }
+        .nav-link.active { background: var(--accent); color: #000; }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .page-title {
+            font-family: var(--font-display);
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-bottom: 0.3rem;
+        }
+
+        .page-subtitle {
+            color: var(--muted);
+            font-size: 0.88rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-label {
+            font-family: var(--font-display);
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 1rem;
+        }
+
+        .legend {
+            display: flex;
+            gap: 1.5rem;
+            margin-bottom: 1.2rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.82rem;
+            color: var(--muted);
+            font-weight: 500;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 3px;
+        }
+
+        canvas {
+            display: block;
+            max-height: 300px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1rem 1.2rem;
+        }
+
+        .stat-label {
+            font-size: 0.72rem;
+            color: var(--muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .stat-value {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .stat-sub {
+            font-size: 0.75rem;
+            color: var(--muted);
+            margin-top: 2px;
+        }
+
+        .loading-text {
+            color: var(--muted);
+            font-size: 0.9rem;
+            padding: 2rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="navbar-inner">
+            <a class="logo" href="index.html">
+                <div class="logo-dot"></div>
+                Matchday
+            </a>
+            <div class="nav-links">
+                <a class="nav-link" href="index.html">Matches</a>
+                <a class="nav-link active" href="stats.html">Analytics</a>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="page-title">Analytics</div>
+        <div class="page-subtitle">Premier League — Recent match statistics</div>
+
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card"><div class="stat-label">Loading</div><div class="stat-value">—</div></div>
+            <div class="stat-card"><div class="stat-label">Loading</div><div class="stat-value">—</div></div>
+            <div class="stat-card"><div class="stat-label">Loading</div><div class="stat-value">—</div></div>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-label">Goals per match — Top 10 recent</div>
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-dot" style="background: var(--accent);"></div>
+                    Home Goals
+                </div>
+                <div class="legend-item">
+                    <div class="legend-dot" style="background: var(--accent2);"></div>
+                    Away Goals
+                </div>
+            </div>
+            <canvas id="barChart"></canvas>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-label">Match results distribution</div>
+            <canvas id="pieChart" style="max-height:220px;"></canvas>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // BUG FIX stats.html: fetch with today's date so API returns results
+        async function loadCharts() {
+            const today = new Date().toISOString().split('T')[0];
+            let allMatches = [];
+
+            // Fetch last 7 days to get enough finished matches
+            for (let i = 0; i <= 6; i++) {
+                const d = new Date();
+                d.setDate(d.getDate() - i);
+                const dateStr = d.toISOString().split('T')[0];
+                try {
+                    const res = await fetch(`/api/matches?date=${dateStr}`);
+                    const data = await res.json();
+                    allMatches = allMatches.concat(data);
+                } catch(e) {}
+            }
+
+            const finished = allMatches.filter(m => m.status === 'FINISHED' || m.status === 'IN_PLAY');
+            const top10 = finished.slice(-10);
+
+            if (top10.length === 0) {
+                document.getElementById('statsGrid').innerHTML = '<div class="loading-text" style="grid-column:1/-1">No finished matches found.</div>';
+                return;
+            }
+
+            // Summary stats
+            const totalGoals = top10.reduce((s, m) => s + (m.homeScore || 0) + (m.awayScore || 0), 0);
+            const avgGoals = (totalGoals / top10.length).toFixed(1);
+            const homeWins = top10.filter(m => m.homeScore > m.awayScore).length;
+            const awayWins = top10.filter(m => m.awayScore > m.homeScore).length;
+            const draws = top10.filter(m => m.homeScore === m.awayScore).length;
+
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-label">Total Goals</div>
+                    <div class="stat-value">${totalGoals}</div>
+                    <div class="stat-sub">Last 10 matches</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Avg per Match</div>
+                    <div class="stat-value">${avgGoals}</div>
+                    <div class="stat-sub">Goals per game</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Home Wins</div>
+                    <div class="stat-value">${homeWins}</div>
+                    <div class="stat-sub">of ${top10.length} matches</div>
+                </div>
+            `;
+
+            const chartDefaults = {
+                color: '#6b6b80',
+                borderColor: 'rgba(255,255,255,0.07)'
+            };
+            Chart.defaults.color = chartDefaults.color;
+            Chart.defaults.borderColor = chartDefaults.borderColor;
+
+            // Bar Chart
+            new Chart(document.getElementById('barChart'), {
+                type: 'bar',
+                data: {
+                    labels: top10.map(m => m.homeTeam.substring(0, 10)),
+                    datasets: [
+                        {
+                            label: 'Home Goals',
+                            data: top10.map(m => m.homeScore),
+                            backgroundColor: 'rgba(200,255,0,0.75)',
+                            borderRadius: 6,
+                            borderSkipped: false
+                        },
+                        {
+                            label: 'Away Goals',
+                            data: top10.map(m => m.awayScore),
+                            backgroundColor: 'rgba(0,229,255,0.65)',
+                            borderRadius: 6,
+                            borderSkipped: false
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: {
+                            grid: { color: 'rgba(255,255,255,0.04)' },
+                            ticks: { font: { size: 11 } }
+                        },
+                        y: {
+                            grid: { color: 'rgba(255,255,255,0.04)' },
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        }
+                    }
+                }
+            });
+
+            // Pie Chart
+            new Chart(document.getElementById('pieChart'), {
+                type: 'doughnut',
+                data: {
+                    labels: ['Home Wins', 'Away Wins', 'Draws'],
+                    datasets: [{
+                        data: [homeWins, awayWins, draws],
+                        backgroundColor: ['rgba(200,255,0,0.8)', 'rgba(0,229,255,0.8)', 'rgba(107,107,128,0.6)'],
+                        borderWidth: 0,
+                        hoverOffset: 8
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { padding: 20, font: { size: 12 } }
+                        }
+                    },
+                    cutout: '65%'
+                }
+            });
+        }
+
+        loadCharts();
+    </script>
+</body>
+</html>
