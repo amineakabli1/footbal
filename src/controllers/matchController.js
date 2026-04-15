@@ -1,16 +1,9 @@
 const Match = require('../models/Match');
-
 const { syncSingleMatch } = require('../services/footballService');
 
 const getMatches = async (req, res) => {
     try {
-        // Get date from query or default to Today
-        let dateStr = req.query.date;
-        if (!dateStr) {
-            dateStr = new Date().toISOString().split('T')[0];
-        }
-
-        // Filter by specific day (00:00 to 23:59)
+        let dateStr = req.query.date || new Date().toISOString().split('T')[0];
         const dateObj = new Date(dateStr);
         const nextDay = new Date(dateObj);
         nextDay.setDate(dateObj.getDate() + 1);
@@ -27,9 +20,8 @@ const getMatches = async (req, res) => {
 
 const syncMatchDetails = async (req, res) => {
     try {
-        const { id } = req.params;
-        const updatedMatch = await syncSingleMatch(id);
-        res.json(updatedMatch);
+        const updated = await syncSingleMatch(req.params.id);
+        res.json(updated);
     } catch (error) {
         res.status(500).json({ message: 'Sync Failed', error: error.message });
     }

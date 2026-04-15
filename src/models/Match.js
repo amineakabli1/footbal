@@ -11,7 +11,7 @@ const matchSchema = new mongoose.Schema({
     status: String,
     utcDate: Date,
     competition: String,
-    minute: String, // Added minute field for simulation/display
+    minute: String,
     detailsSynced: { type: Boolean, default: false },
     events: [{
         type: { type: String, enum: ['GOAL', 'YELLOW_CARD', 'RED_CARD'] },
