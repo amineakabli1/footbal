@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Player Stats — Premier League</title>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="player-stats.css"/>
+</head>
+<body>
+
+<div class="navbar">
+    <div class="navbar-inner">
+        <button class="back-btn" onclick="window.location.href='index.html'">&#8249; Back</button>
+        <div class="logo">
+            <div class="logo-dot"></div>
+            Players
+        </div>
+        <img src="https://upload.wikimedia.org/wikipedia/en/f/f2/Premier_League_Logo.svg"
+             alt="PL" class="pl-logo-nav"/>
+    </div>
+</div>
+
+<main>
+
+    <section class="stats-section">
+        <div class="section-header goals">
+            <span class="icon">⚽</span>
+            <h2>Top Buteurs</h2>
+        </div>
+        <div class="cards-grid" id="top-scorers">
+            <p class="loading">Chargement...</p>
+        </div>
+    </section>
+
+    <section class="stats-section">
+        <div class="section-header assists">
+            <span class="icon">🎯</span>
+            <h2>Top Passeurs Décisifs</h2>
+        </div>
+        <div class="cards-grid" id="top-assists">
+            <p class="loading">Chargement...</p>
+        </div>
+    </section>
+
+    <section class="stats-section">
+        <div class="section-header yellow">
+            <span class="icon">🟨</span>
+            <h2>Cartons Jaunes</h2>
+        </div>
+        <div class="table-wrapper">
+            <table class="stats-table">
+                <thead><tr><th>#</th><th>Joueur</th><th>Club</th><th>🟨</th></tr></thead>
+                <tbody id="yellow-cards">
+                    <tr><td colspan="4" class="loading">Chargement...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="stats-section">
+        <div class="section-header red">
+            <span class="icon">🟥</span>
+            <h2>Cartons Rouges</h2>
+        </div>
+        <div class="table-wrapper">
+            <table class="stats-table">
+                <thead><tr><th>#</th><th>Joueur</th><th>Club</th><th>🟥</th></tr></thead>
+                <tbody id="red-cards">
+                    <tr><td colspan="4" class="loading">Chargement...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    <p>Données mises à jour toutes les 30 min • Premier League 2024/25</p>
+</footer>
+
+<script src="player-stats.js"></script>
+</body>
+</html>
