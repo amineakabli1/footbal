@@ -23,9 +23,9 @@ setTimeout(() => {
     setTimeout(() => syncLivePL(), 8000);
 }, 2000);
 
-setInterval(syncLivePL,       10 * 60 * 1000);
-setInterval(syncStandings,     5 * 60 * 1000);
-setInterval(syncPlayerStats,  30 * 60 * 1000);
+setInterval(syncLivePL,      10 * 60 * 1000);
+setInterval(syncStandings,    5 * 60 * 1000);
+setInterval(syncPlayerStats, 30 * 60 * 1000);
 
 const PORT = 3000;
 app.listen(PORT, () => console.log(`🚀 Server running on http://localhost:${PORT}`));

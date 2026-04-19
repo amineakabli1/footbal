@@ -1,82 +1,201 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
-    <meta charset="UTF-8"/>
-    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>Player Stats — Premier League</title>
-    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800;900&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="player-stats.css"/>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Player Stats | Matchday Live</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+/* ── Variables ── */
+:root {
+  --bg:#0e0618; --surface:#1a0d2e; --surface2:#261040; --surface3:#2d1550;
+  --accent:#00ff85; --accent2:#7b2fbe; --accent3:#a855f7;
+  --border:rgba(255,255,255,.08); --text:#e8e0f0; --muted:#8b7fa8;
+  --yellow-card:#f59e0b; --red-card:#ef4444;
+  --font-head:'Barlow Condensed',sans-serif; --font-body:'DM Sans',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--font-body);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 20% 20%,rgba(123,47,190,.18) 0%,transparent 60%),radial-gradient(ellipse 60% 40% at 80% 80%,rgba(0,255,133,.08) 0%,transparent 60%);pointer-events:none;z-index:0;}
+
+/* ── Navbar ── */
+.pl-navbar{background:linear-gradient(135deg,#1a0b2e 0%,#0d1b2a 100%);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;backdrop-filter:blur(12px);}
+.nav-inner{max-width:1400px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;gap:20px;}
+.back-btn{color:var(--accent);text-decoration:none;font-family:var(--font-head);font-size:1rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:6px 14px;border:1px solid rgba(0,255,133,.3);border-radius:8px;transition:background .2s;}
+.back-btn:hover{background:rgba(0,255,133,.12);}
+.nav-brand{display:flex;flex-direction:column;line-height:1.1;}
+.pl-logo{font-family:var(--font-head);font-size:1.5rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:linear-gradient(90deg,var(--accent) 0%,var(--accent3) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.pl-sub{font-size:.75rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;}
+
+/* ── Sections ── */
+.stats-section{position:relative;z-index:1;max-width:1400px;margin:40px auto;padding:0 24px;}
+.section-header{display:flex;align-items:center;gap:16px;margin-bottom:24px;padding-bottom:16px;border-bottom:1px solid var(--border);}
+.section-icon{font-size:2rem;filter:drop-shadow(0 0 8px rgba(0,255,133,.4));}
+.section-header h2{font-family:var(--font-head);font-size:1.8rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:linear-gradient(90deg,#fff 0%,var(--accent3) 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.section-header p{font-size:.8rem;color:var(--muted);margin-top:2px;letter-spacing:.04em;}
+
+/* ── Cards Grid ── */
+.cards-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;}
+@media(max-width:1100px){.cards-grid{grid-template-columns:repeat(3,1fr);}}
+@media(max-width:700px){.cards-grid{grid-template-columns:repeat(2,1fr);}}
+@media(max-width:480px){.cards-grid{grid-template-columns:1fr;}}
+
+/* ── Player Card ── */
+.player-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:20px 14px;display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;transition:transform .25s,box-shadow .25s,border-color .25s;cursor:default;}
+.player-card:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 20px rgba(0,255,133,.12);border-color:rgba(0,255,133,.25);}
+
+/* ── Rank Badge ── */
+.rank-badge{position:absolute;top:10px;left:10px;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-weight:800;font-size:.85rem;background:var(--surface2);color:var(--muted);border:1px solid var(--border);}
+.rank-badge.gold{background:linear-gradient(135deg,#ffd700,#ff8c00);color:#1a0d2e;border:none;box-shadow:0 0 12px rgba(255,215,0,.5);}
+.rank-badge.silver{background:linear-gradient(135deg,#c0c0c0,#888);color:#1a0d2e;border:none;}
+.rank-badge.bronze{background:linear-gradient(135deg,#cd7f32,#8b4513);color:#fff;border:none;}
+
+/* ── Photo & Avatar ── */
+.photo-wrap{position:relative;display:flex;justify-content:center;}
+.player-photo{width:70px;height:70px;border-radius:50%;object-fit:cover;border:2px solid var(--border);background:var(--surface2);}
+.player-avatar{width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,var(--accent2),var(--accent3));display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:1.8rem;font-weight:800;color:#fff;border:2px solid var(--border);}
+
+/* ── Card Text ── */
+.player-name{font-family:var(--font-head);font-size:1rem;font-weight:700;text-align:center;letter-spacing:.02em;color:#fff;margin-top:4px;line-height:1.2;}
+.player-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center;margin:4px 0;}
+.player-team{display:flex;align-items:center;gap:5px;font-size:.78rem;color:var(--muted);}
+.stat-val{font-family:var(--font-head);font-size:2.2rem;font-weight:800;background:linear-gradient(90deg,var(--accent),var(--accent3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1;margin-top:4px;}
+.stat-lbl{font-size:.72rem;color:var(--muted);letter-spacing:.07em;text-transform:uppercase;}
+.extra-stats{display:flex;gap:10px;font-size:.75rem;color:var(--muted);margin-top:4px;flex-wrap:wrap;justify-content:center;}
+.extra-stats span{background:var(--surface2);padding:2px 8px;border-radius:10px;}
+
+/* ── Flags & Position ── */
+.flag-img{width:20px;height:15px;border-radius:2px;object-fit:cover;}
+.nat-text{font-size:.7rem;color:var(--muted);}
+.player-age{font-size:.72rem;color:var(--muted);background:var(--surface2);padding:2px 6px;border-radius:10px;}
+.pos-badge{font-size:.65rem;font-weight:700;padding:2px 7px;border-radius:8px;letter-spacing:.04em;}
+.pos-gk{background:rgba(234,179,8,.2);color:#eab308;}
+.pos-def{background:rgba(59,130,246,.2);color:#60a5fa;}
+.pos-mid{background:rgba(0,255,133,.15);color:var(--accent);}
+.pos-att{background:rgba(239,68,68,.2);color:#f87171;}
+
+/* ── Table ── */
+.table-wrap{overflow-x:auto;border-radius:14px;border:1px solid var(--border);background:var(--surface);}
+.stats-table{width:100%;border-collapse:collapse;font-size:.92rem;}
+.stats-table thead tr{background:var(--surface2);}
+.stats-table th{padding:12px 16px;text-align:left;font-family:var(--font-head);font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);}
+.stats-table td{padding:11px 16px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.stats-table tr:last-child td{border-bottom:none;}
+.stats-table tbody tr:hover{background:var(--surface2);}
+.td-rank{font-family:var(--font-head);font-weight:700;color:var(--muted);font-size:1.1rem;width:40px;}
+.td-player{display:flex;align-items:center;gap:10px;}
+.td-nat{text-align:center;}
+.td-pos{text-align:center;}
+.td-team{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:.85rem;}
+.td-mp{text-align:center;color:var(--muted);font-size:.85rem;}
+.stats-table .player-photo{width:36px;height:36px;border-radius:50%;flex-shrink:0;}
+.stats-table .player-avatar{width:36px;height:36px;border-radius:50%;font-size:.9rem;flex-shrink:0;}
+.crest-sm{width:20px;height:20px;object-fit:contain;flex-shrink:0;}
+
+/* ── Card Colors ── */
+.cell-yellow{font-family:var(--font-head);font-size:1.3rem;font-weight:800;color:var(--yellow-card);text-shadow:0 0 8px rgba(245,158,11,.4);}
+.cell-red{font-family:var(--font-head);font-size:1.3rem;font-weight:800;color:var(--red-card);text-shadow:0 0 8px rgba(239,68,68,.4);}
+
+/* ── Loading / Error ── */
+.loading-pl{text-align:center;padding:40px;color:var(--muted);font-size:.9rem;letter-spacing:.06em;}
+.error-pl{text-align:center;padding:30px;color:var(--red-card);font-size:.88rem;}
+
+/* ── Footer ── */
+.pl-footer{position:relative;z-index:1;text-align:center;padding:24px;color:var(--muted);font-size:.78rem;letter-spacing:.06em;border-top:1px solid var(--border);margin-top:20px;}
+</style>
 </head>
 <body>
 
-<div class="navbar">
-    <div class="navbar-inner">
-        <button class="back-btn" onclick="window.location.href='index.html'">&#8249; Back</button>
-        <div class="logo">
-            <div class="logo-dot"></div>
-            Players
-        </div>
-        <img src="https://upload.wikimedia.org/wikipedia/en/f/f2/Premier_League_Logo.svg"
-             alt="PL" class="pl-logo-nav"/>
+<!-- NAVBAR -->
+<nav class="pl-navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="back-btn">← Back</a>
+    <div class="nav-brand">
+      <span class="pl-logo">Premier League</span>
+      <span class="pl-sub">Player Statistics 2024/25</span>
     </div>
-</div>
+  </div>
+</nav>
 
-<main>
+<!-- TOP SCORERS -->
+<section class="stats-section">
+  <div class="section-header">
+    <span class="section-icon">⚽</span>
+    <div>
+      <h2>Top Scorers</h2>
+      <p>Top 5 goalscorers of the season</p>
+    </div>
+  </div>
+  <div class="cards-grid" id="top-scorers">
+    <div class="loading-pl">Loading...</div>
+  </div>
+</section>
 
-    <section class="stats-section">
-        <div class="section-header goals">
-            <span class="icon">⚽</span>
-            <h2>Top Buteurs</h2>
-        </div>
-        <div class="cards-grid" id="top-scorers">
-            <p class="loading">Chargement...</p>
-        </div>
-    </section>
+<!-- TOP ASSISTS -->
+<section class="stats-section">
+  <div class="section-header">
+    <span class="section-icon">🎯</span>
+    <div>
+      <h2>Top Assists</h2>
+      <p>Top 5 playmakers of the season</p>
+    </div>
+  </div>
+  <div class="cards-grid" id="top-assists">
+    <div class="loading-pl">Loading...</div>
+  </div>
+</section>
 
-    <section class="stats-section">
-        <div class="section-header assists">
-            <span class="icon">🎯</span>
-            <h2>Top Passeurs Décisifs</h2>
-        </div>
-        <div class="cards-grid" id="top-assists">
-            <p class="loading">Chargement...</p>
-        </div>
-    </section>
+<!-- YELLOW CARDS -->
+<!-- <section class="stats-section">
+  <div class="section-header">
+    <span class="section-icon">🟨</span>
+    <div>
+      <h2>Yellow Cards</h2>
+      <p>Most cautioned players</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="stats-table">
+      <thead>
+        <tr>
+          <th>#</th><th>Player</th><th>Nat.</th>
+          <th>Pos.</th><th>Team</th><th>MP</th><th>🟨</th>
+        </tr>
+      </thead>
+      <tbody id="yellow-cards">
+        <tr><td colspan="7" class="loading-pl">Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section> -->
 
-    <section class="stats-section">
-        <div class="section-header yellow">
-            <span class="icon">🟨</span>
-            <h2>Cartons Jaunes</h2>
-        </div>
-        <div class="table-wrapper">
-            <table class="stats-table">
-                <thead><tr><th>#</th><th>Joueur</th><th>Club</th><th>🟨</th></tr></thead>
-                <tbody id="yellow-cards">
-                    <tr><td colspan="4" class="loading">Chargement...</td></tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
+<!-- RED CARDS -->
+<!-- <section class="stats-section">
+  <div class="section-header">
+    <span class="section-icon">🟥</span>
+    <div>
+      <h2>Red Cards</h2>
+      <p>Most dismissed players</p>
+    </div>
+  </div>
+  <div class="table-wrap">
+    <table class="stats-table">
+      <thead>
+        <tr>
+          <th>#</th><th>Player</th><th>Nat.</th>
+          <th>Pos.</th><th>Team</th><th>MP</th><th>🟥</th>
+        </tr>
+      </thead>
+      <tbody id="red-cards">
+        <tr><td colspan="7" class="loading-pl">Loading...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section> -->
 
-    <section class="stats-section">
-        <div class="section-header red">
-            <span class="icon">🟥</span>
-            <h2>Cartons Rouges</h2>
-        </div>
-        <div class="table-wrapper">
-            <table class="stats-table">
-                <thead><tr><th>#</th><th>Joueur</th><th>Club</th><th>🟥</th></tr></thead>
-                <tbody id="red-cards">
-                    <tr><td colspan="4" class="loading">Chargement...</td></tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
-
-</main>
-
-<footer>
-    <p>Données mises à jour toutes les 30 min • Premier League 2024/25</p>
+<footer class="pl-footer">
+  Data provided by football-data.org · Updated every 30 minutes
 </footer>
 
 <script src="player-stats.js"></script>
